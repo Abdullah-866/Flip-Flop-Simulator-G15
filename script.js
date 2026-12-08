@@ -1,107 +1,91 @@
+/* =========================================
+   FLIP-FLOP SIMULATOR
+   LAB 9: Feature 2 (JK flip-flop) + history table
+   ========================================= */
 
-let dQ = 0;
-let jkQ = 0;
+/* ---------- Variables ---------- */
+let dValue = 0;
+let dQ    = 0;
+
+let jValue = 0;
+let kValue = 0;
+let jkQ   = 0;
+
 let clockCount = 0;
 
-let dValue = 0;
+/* ---------- Page elements ---------- */
+const dInput  = document.getElementById("d-input");
+const dClock  = document.getElementById("d-clock");
+const dQOut   = document.getElementById("d-q");
+const dQbarOut= document.getElementById("d-qbar");
 
-// D Flip-Flop Elements
-const dInput = document.getElementById("d-input");
-const dClock = document.getElementById("d-clock");
-const dQOut = document.getElementById("d-q");
-const dQbarOut = document.getElementById("d-qbar");
-const dMessage = document.getElementById("d-message");
-
-// JK Flip-Flop Elements
-const jInput = document.getElementById("j-input");
-const kInput = document.getElementById("k-input");
+const jInput  = document.getElementById("j-input");
+const kInput  = document.getElementById("k-input");
 const jkClock = document.getElementById("jk-clock");
-const jkQOut = document.getElementById("jk-q");
-const jkQbarOut = document.getElementById("jk-qbar");
+const jkQOut  = document.getElementById("jk-q");
+const jkQbarOut=document.getElementById("jk-qbar");
 
-// History Table
 const historyBody = document.getElementById("history-body");
 
-// D Flip-Flop Function
+/* ---------- D flip-flop rule ----------
+   Replace body with Ali Hassan's function if he wrote one. */
 function dFlipFlop(d) {
-    return d;
+  return d;
 }
 
-// JK Flip-Flop Function
+/* ---------- JK flip-flop rule ----------
+   Replace body with Ali Hassan's function if he wrote one. */
 function jkFlipFlop(j, k, q) {
-    if (j === 0 && k === 0) {
-        return q;
-    } else if (j === 0 && k === 1) {
-        return 0;
-    } else if (j === 1 && k === 0) {
-        return 1;
-    } else {
-        return q === 0 ? 1 : 0;
-    }
+  if (j === 0 && k === 0) return q;       // Hold
+  if (j === 0 && k === 1) return 0;       // Reset
+  if (j === 1 && k === 0) return 1;       // Set
+  if (j === 1 && k === 1) return q === 0 ? 1 : 0; // Toggle
 }
 
-// Toggle D Input Button
-dInput.addEventListener("click", function() {
-    dValue = dValue === 0 ? 1 : 0;
-    dInput.textContent = dValue;
-    dMessage.textContent = "";
-});
-
-// D Clock Button
-dClock.addEventListener("click", function() {
-    dQ = dFlipFlop(dValue);
-
-    dQOut.textContent = dQ;
-    dQbarOut.textContent = dQ === 0 ? 1 : 0;
-
-    dMessage.textContent = "D Flip-Flop updated successfully!";
-
-    addHistory(dValue, "-", "-", dQ, jkQ);
-});
-
-// Toggle J Input Button
-jInput.addEventListener("click", function() {
-    jInput.textContent = jInput.textContent === "0" ? "1" : "0";
-});
-
-// Toggle K Input Button
-kInput.addEventListener("click", function() {
-    kInput.textContent = kInput.textContent === "0" ? "1" : "0";
-});
-
-// JK Clock Button
-jkClock.addEventListener("click", function() {
-    const j = Number(jInput.textContent);
-    const k = Number(kInput.textContent);
-
-    jkQ = jkFlipFlop(j, k, jkQ);
-
-    jkQOut.textContent = jkQ;
-    jkQbarOut.textContent = jkQ === 0 ? 1 : 0;
-
-    addHistory("-", j, k, dQ, jkQ);
-});
-
-// Add Clock History
-function addHistory(d, j, k, dOutput, jkOutput) {
-    clockCount++;
-
-    const row = document.createElement("tr");
-
-    const values = [
-        clockCount,
-        d,
-        j,
-        k,
-        dOutput,
-        jkOutput
-    ];
-
-    values.forEach(function(value) {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.appendChild(cell);
-    });
-
-    historyBody.appendChild(row);
+/* ---------- Helper: add a row to the history table ---------- */
+function addHistoryRow(flipflop, inputs, dQval, jkQval) {
+  clockCount++;
+  const tr = document.createElement("tr");
+  tr.innerHTML =
+    "<td>" + clockCount + "</td>" +
+    "<td>" + dValue    + "</td>" +
+    "<td>" + jValue    + "</td>" +
+    "<td>" + kValue    + "</td>" +
+    "<td>" + dQval     + "</td>" +
+    "<td>" + jkQval    + "</td>";
+  historyBody.appendChild(tr);
 }
+
+/* ---------- D button: toggles 0 and 1 ---------- */
+dInput.addEventListener("click", function () {
+  dValue = dValue === 0 ? 1 : 0;
+  dInput.textContent = dValue;
+});
+
+/* ---------- D Clock: only here does D Q change ---------- */
+dClock.addEventListener("click", function () {
+  dQ = dFlipFlop(dValue);
+  dQOut.textContent    = dQ;
+  dQbarOut.textContent = dQ === 0 ? 1 : 0;
+  addHistoryRow("D", "D=" + dValue, dQ, jkQ);
+});
+
+/* ---------- J button: toggles 0 and 1 ---------- */
+jInput.addEventListener("click", function () {
+  jValue = jValue === 0 ? 1 : 0;
+  jInput.textContent = jValue;
+});
+
+/* ---------- K button: toggles 0 and 1 ---------- */
+kInput.addEventListener("click", function () {
+  kValue = kValue === 0 ? 1 : 0;
+  kInput.textContent = kValue;
+});
+
+/* ---------- JK Clock: only here does JK Q change ---------- */
+jkClock.addEventListener("click", function () {
+  jkQ = jkFlipFlop(jValue, kValue, jkQ);
+  jkQOut.textContent    = jkQ;
+  jkQbarOut.textContent = jkQ === 0 ? 1 : 0;
+  addHistoryRow("JK", "J=" + jValue + " K=" + kValue, dQ, jkQ);
+});
